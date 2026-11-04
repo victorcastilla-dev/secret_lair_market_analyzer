@@ -1,0 +1,1 @@
+Crea un Gem o espacio equivalente. Añade los documentos de `core/` como instrucciones o referencia. Habilita búsqueda web cuando esté disponible. Exige enlaces, fecha/hora y separación entre datos observados y estimaciones. Verifica variante y compra oficial europea. Usa la plantilla común. Las integraciones dependen de cuenta y versión.

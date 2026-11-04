@@ -1,0 +1,1 @@
+Configura un agente con instrucciones persistentes si el despliegue lo permite. Incorpora los documentos de `core/` y conecta búsqueda web fiable. Sin navegación actual, analiza solo datos proporcionados y no afirmes disponibilidad. Exige fuentes y fechas. Aplica `NO VERIFICADO` cuando no pueda comprobarse la compra.

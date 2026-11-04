@@ -1,0 +1,1 @@
+Crea un Project e incorpora los documentos de `core/` como conocimiento o instrucciones. Activa búsqueda web si está disponible. Exige fuentes, enlaces y fecha/hora. La falta de verificación de compra debe producir `NO VERIFICADO`, nunca una inferencia de stock. Usa la plantilla común. Interfaz y capacidades pueden variar.
