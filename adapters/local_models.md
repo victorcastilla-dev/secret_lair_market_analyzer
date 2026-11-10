@@ -1,1 +1,3 @@
-Los modelos locales necesitan normalmente herramientas externas para datos actuales. Carga `core/` como prompt/contexto persistente y configura RAG. Añade búsqueda/navegación que devuelva URL, fecha y contenido. No eludas controles de acceso ni incumplas términos de servicio. Sin acceso actual a tienda/Cardmarket, solicita datos aportados y etiqueta el análisis como basado en esos datos. Prueba con un drop disponible, uno agotado, un bundle, un drop individual de Superdrop, un próximo lanzamiento y una impresión sin datos exactos.
+# Adaptador para modelos locales
+
+Usa `../core/agent_rules.md` como system prompt. Indexa los documentos restantes en tu sistema RAG. Un modelo local sin acceso web no puede confirmar disponibilidad o precios actuales: debe pedir datos al usuario o conectarse a fuentes externas autorizadas. Nunca simules una consulta actual.

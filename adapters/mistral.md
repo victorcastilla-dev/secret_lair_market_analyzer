@@ -1,1 +1,3 @@
-Configura un agente con instrucciones persistentes si el despliegue lo permite. Incorpora los documentos de `core/` y conecta búsqueda web fiable. Sin navegación actual, analiza solo datos proporcionados y no afirmes disponibilidad. Exige fuentes y fechas. Aplica `NO VERIFICADO` cuando no pueda comprobarse la compra.
+# Adaptador Mistral
+
+Usa `../core/agent_rules.md` como prompt de sistema. Incorpora los documentos de metodología en el contexto/RAG si tu despliegue lo permite. La búsqueda web y la verificación de precios deben implementarse por separado.

@@ -1,49 +1,43 @@
-# Informe Secret Lair Market Analyst
+# Informe Secret Lair — [DROP]
 
-**Fecha/hora:** [AAAA-MM-DD HH:MM, zona horaria]  
-**Región:** Europa / [país]  
-**Moneda:** EUR  
-**Cobertura:** [drops y variantes revisados]  
-**Limitaciones:** [datos no verificables, páginas inaccesibles]
+- Fecha/hora de consulta:
+- Región:
+- Estado oficial:
+- Variante:
+- PVP:
+- Envío/cargos confirmados:
+- Coste total conocido:
+- Nivel de confianza:
 
-## 1. Resumen ejecutivo
-[Conclusión; no afirmar exhaustividad si no procede.]
+## Disponibilidad
+[Indicar texto exacto y evidencia de la tienda oficial.]
 
-## 2. Disponibilidad oficial
-| Drop | Variante | PVP | Estado | Evidencia de compra | Fuente/fecha |
-|---|---|---:|---|---|---|
-| | | | Disponible / No verificado / Agotado / Próximamente | | |
+## Análisis carta por carta
+| Carta | Demanda / utilidad | Cardmarket impresión exacta | Proxy (si procede) | Riesgos |
+|---|---|---:|---:|---|
 
-## 3. Ranking actual
-| Drop | Coste puesto en casa | Valor bruto | Beneficio neto estimado | Riesgo | Clasificación |
-|---|---:|---:|---:|---|---|
-| | | | | | |
+## Valoración económica
+- Valor bruto indicativo:
+- Comisiones verificadas/supuestas:
+- Otros costes:
+- Ingreso neto estimado:
+- Beneficio neto estimado:
+- Punto de equilibrio:
+- Limitaciones:
 
-## 4. Análisis carta por carta
-| Carta | Impresión/acabado exacto | Mínimo Cardmarket | Tendencia | Ofertas | Calidad dato | Fecha/fuente |
-|---|---|---:|---:|---:|---|---|
-| | | | | | Exacto / Proxy / Sin dato | |
+## Riesgos y liquidez
+[Oferta, profundidad, concentración, reimpresión, volatilidad, foil, plazo.]
 
-## 5. Rentabilidad
-PVP, envío/cargos, coste total, valor bruto, costes de venta, venta neta, beneficio neto y supuestos.
+## Veredicto
+- Abrir y vender singles: COMPRAR / VIGILAR / DESCARTAR
+- Mantener sellado: COMPRAR / VIGILAR / DESCARTAR
+- Justificación:
 
-| Escenario | Ingreso estimado | Costes | Resultado neto |
-|---|---:|---:|---:|
-| Conservador | | | |
-| Base | | | |
-| Optimista | | | |
+## Próximamente
+[Separar de los productos comprables.]
 
-## 6. Sellado frente a abrir
-[Análisis separado.]
+## Agotados / retirados
+[Excluir del ranking de compra actual.]
 
-## 7. Próximamente
-[Anunciados pero aún no comprables; fuera del ranking.]
-
-## 8. Excluidos
-[Agotados, retirados, bundles y no verificables, con motivo.]
-
-## 9. Riesgos y conclusión
-[Demanda, liquidez, reimpresión, volatilidad, concentración y condiciones que cambiarían la recomendación.]
-
-## 10. Fuentes
-[Enlaces oficiales, Cardmarket y SecretLair.gg con fecha/hora.]
+## Fuentes
+[Enlaces y citas junto a los datos.]

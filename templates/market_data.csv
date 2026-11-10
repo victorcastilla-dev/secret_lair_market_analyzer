@@ -1,1 +1,1 @@
-date_time,region,currency,drop_name,product_type,variant,official_status,official_url,official_price,shipping_cost,card_name,exact_printing,finish,cardmarket_min_eur,cardmarket_trend_eur,offer_count,data_quality,source_url,notes
+date_checked,region,drop,variant,status,official_price_eur,shipping_eur,other_costs_eur,card_name,exact_sld_market_price_eur,proxy_printing,proxy_price_eur,source,notes,confidence
