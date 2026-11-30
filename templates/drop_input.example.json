@@ -1,0 +1,16 @@
+{
+  "drop": "Absolute Annihilation",
+  "variant": "Foil",
+  "status": "UNVERIFIED",
+  "region": "EU",
+  "official_price_eur": null,
+  "shipping_eur": null,
+  "other_costs_eur": null,
+  "selling": {
+    "fee_rate": null,
+    "fixed_costs_eur": null,
+    "sealed_fixed_costs_eur": null,
+    "quick_sale_discount": null,
+    "verified": false
+  }
+}
