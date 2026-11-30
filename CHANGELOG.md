@@ -1,3 +1,7 @@
+## 2.2.0
+- La aplicación local puede usarse en español o en inglés, y recuerda el idioma elegido.
+- Mensajes del lanzador en los dos idiomas e inicio rápido en inglés en el README.
+
 ## 2.1.0
 - Aplicación local con botones que se abre con doble clic en Windows.
 - Enlace guardado por drop para abrir directamente su página en la tienda oficial.

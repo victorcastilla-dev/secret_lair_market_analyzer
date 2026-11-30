@@ -35,44 +35,103 @@ STORE_CHOICES = ("IN_STOCK", "PREORDER", "SOLD_OUT")
 REQUIRED_FILES = ("sld_drops.json", "seen_drops.json", "sld_prices.csv", "estimator_model.json",
                   "regular_references.csv", "card_names.json")
 VERDICT_ORDER = ("good", "maybe", "check", "unknown", "soon", "bad", "out")
-EXIT_LABELS = {
-    "ABRIR": "Vender las cartas por separado",
-    "MANTENER_SELLADO": "Venderlo cerrado, sin abrir",
-    "ZONA_GRIS": "Ninguna opción es claramente mejor",
-    "SIN_DATOS": "Todavía no hay precios suficientes para compararlo",
+LANGUAGES = ("es", "en")
+TEXTS = {
+    "es": {
+        "exit.ABRIR": "Vender las cartas por separado",
+        "exit.MANTENER_SELLADO": "Venderlo cerrado, sin abrir",
+        "exit.ZONA_GRIS": "Ninguna opción es claramente mejor",
+        "exit.SIN_DATOS": "Todavía no hay precios suficientes para compararlo",
+        "verdict.out": ("Agotado", "Ya no se puede comprar en la tienda oficial."),
+        "verdict.soon": ("Próximamente", "Todavía no se puede comprar."),
+        "verdict.watched_no_data": ("Lleva una carta que vigilas", "No hay datos suficientes para calcular su margen."),
+        "verdict.unknown": ("Sin datos suficientes", "Aún no se puede calcular si compensa."),
+        "verdict.good": ("Buena oportunidad", "Deja margen incluso en el caso prudente."),
+        "verdict.maybe": ("Interesante, con riesgo", "Puede dar beneficio, pero en el caso prudente perderías dinero."),
+        "verdict.bad": ("No compensa", "El valor estimado no cubre el precio y los costes."),
+        "verdict.check": ("Comprueba si sigue a la venta", "Parece interesante. Míralo en la tienda y marca lo que veas."),
+        "verdict.watched": ("Lleva una carta que vigilas", "No parece rentable, pero contiene una carta de tu lista."),
+        "error.download": "No se han podido descargar los precios. Comprueba tu conexión a Internet e inténtalo de nuevo.",
+        "error.timeout": "La actualización ha tardado demasiado. Inténtalo de nuevo más tarde.",
+        "error.empty_card": "Escribe el nombre de una carta.",
+        "error.no_card": "No existe ninguna carta llamada “{name}”.",
+        "error.already_watched": "Ya estás vigilando {name}.",
+        "error.no_drop": "No se encuentra ese drop.",
+        "error.bad_choice": "Elige una opción válida.",
+        "error.bad_price": "El precio no es válido.",
+        "error.bad_link": "El enlace debe ser de la tienda oficial y empezar por https://secretlair.wizards.com/",
+        "error.no_data": "Primero hay que actualizar los precios.",
+        "error.unexpected": "Ha ocurrido un error inesperado. Pulsa “Actualizar precios” y vuelve a intentarlo.",
+        "error.forbidden": "Acceso no permitido.",
+        "error.not_found": "No encontrado.",
+        "error.too_big": "Petición demasiado grande.",
+        "error.bad_request": "Petición no válida.",
+    },
+    "en": {
+        "exit.ABRIR": "Sell the cards one by one",
+        "exit.MANTENER_SELLADO": "Sell it sealed, unopened",
+        "exit.ZONA_GRIS": "Neither option is clearly better",
+        "exit.SIN_DATOS": "There are not enough prices to compare yet",
+        "verdict.out": ("Sold out", "It can no longer be bought in the official store."),
+        "verdict.soon": ("Coming soon", "It cannot be bought yet."),
+        "verdict.watched_no_data": ("Includes a card you watch", "There is not enough data to work out its margin."),
+        "verdict.unknown": ("Not enough data", "It is not yet possible to tell whether it pays off."),
+        "verdict.good": ("Good opportunity", "It leaves a margin even in the cautious case."),
+        "verdict.maybe": ("Interesting, but risky", "It may make a profit, but in the cautious case you would lose money."),
+        "verdict.bad": ("Not worth it", "The estimated value does not cover the price and costs."),
+        "verdict.check": ("Check if it is still on sale", "It looks interesting. Look at it in the store and mark what you see."),
+        "verdict.watched": ("Includes a card you watch", "It does not look profitable, but it has a card from your list."),
+        "error.download": "The prices could not be downloaded. Check your Internet connection and try again.",
+        "error.timeout": "The update took too long. Try again later.",
+        "error.empty_card": "Type the name of a card.",
+        "error.no_card": "There is no card called “{name}”.",
+        "error.already_watched": "You are already watching {name}.",
+        "error.no_drop": "That drop cannot be found.",
+        "error.bad_choice": "Choose a valid option.",
+        "error.bad_price": "The price is not valid.",
+        "error.bad_link": "The link must be from the official store and start with https://secretlair.wizards.com/",
+        "error.no_data": "You need to update the prices first.",
+        "error.unexpected": "Something unexpected went wrong. Press “Update prices” and try again.",
+        "error.forbidden": "Access not allowed.",
+        "error.not_found": "Not found.",
+        "error.too_big": "Request too large.",
+        "error.bad_request": "Invalid request.",
+    },
 }
 
 
-def verdict(item: dict) -> dict:
-    """Traduce el resultado técnico a una recomendación en lenguaje sencillo."""
+def text(lang: str, key: str, **values: str):
+    entry = TEXTS.get(lang, TEXTS["es"])[key]
+    return entry.format(**values) if isinstance(entry, str) else entry
+
+
+def verdict_key(item: dict) -> str:
+    """Elige la recomendación en lenguaje sencillo a partir del resultado técnico."""
     status, margin, low = item["status"], item["margin"], item["conservative_margin"]
     if status in ("SOLD_OUT", "RETIRED"):
-        return {"code": "out", "title": "Agotado", "text": "Ya no se puede comprar en la tienda oficial."}
+        return "out"
     if status == "COMING_SOON":
-        return {"code": "soon", "title": "Próximamente", "text": "Todavía no se puede comprar."}
+        return "soon"
     if margin is None:
-        if item["watched"]:
-            return {"code": "check", "title": "Lleva una carta que vigilas",
-                    "text": "No hay datos suficientes para calcular su margen."}
-        return {"code": "unknown", "title": "Sin datos suficientes", "text": "Aún no se puede calcular si compensa."}
+        return "watched_no_data" if item["watched"] else "unknown"
     if status in ad.RANKABLE_STATUSES:
         if low is not None and low > 0:
-            return {"code": "good", "title": "Buena oportunidad", "text": "Deja margen incluso en el caso prudente."}
-        if margin > 0:
-            return {"code": "maybe", "title": "Interesante, con riesgo",
-                    "text": "Puede dar beneficio, pero en el caso prudente perderías dinero."}
-        return {"code": "bad", "title": "No compensa", "text": "El valor estimado no cubre el precio y los costes."}
+            return "good"
+        return "maybe" if margin > 0 else "bad"
     if margin > 0:
-        return {"code": "check", "title": "Comprueba si sigue a la venta",
-                "text": "Parece interesante. Míralo en la tienda y marca lo que veas."}
-    if item["watched"]:
-        return {"code": "check", "title": "Lleva una carta que vigilas",
-                "text": "No parece rentable, pero contiene una carta de tu lista."}
-    return {"code": "bad", "title": "No compensa", "text": "El valor estimado no cubre el precio y los costes."}
+        return "check"
+    return "watched" if item["watched"] else "bad"
 
 
-def present_items(groups: dict) -> list[dict]:
-    items = [{**item, "verdict": verdict(item)} for values in groups.values() for item in values]
+def verdict(item: dict, lang: str = "es") -> dict:
+    key = verdict_key(item)
+    title, explanation = text(lang, "verdict." + key)
+    code = {"watched_no_data": "check", "watched": "check"}.get(key, key)
+    return {"code": code, "title": title, "text": explanation}
+
+
+def present_items(groups: dict, lang: str = "es") -> list[dict]:
+    items = [{**item, "verdict": verdict(item, lang)} for values in groups.values() for item in values]
 
     def order(item: dict) -> tuple[int, bool, Decimal]:
         margin = item["conservative_margin"]
@@ -109,27 +168,30 @@ class App:
     def context(self) -> dict:
         return wd.load_context(self.now(), self.data_dir)
 
-    def state(self) -> dict:
+    def update_status(self, lang: str) -> dict:
+        error = self.update_state["error"]
+        return {"running": self.update_state["running"], "error": text(lang, error) if error else None}
+
+    def state(self, lang: str = "es") -> dict:
         if not self.ready():
-            return {"ready": False, "update": self.update_state}
+            return {"ready": False, "update": self.update_status(lang)}
         now = self.now()
         report = wd.build_report(self.context(), wd.DEFAULT_SELLING_COST, now)
         return {
             "ready": True,
-            "update": self.update_state,
+            "update": self.update_status(lang),
             "guide": report["guide"],
             "selling_cost": wd.DEFAULT_SELLING_COST,
-            "items": self.with_links(present_items(report["groups"])),
+            "items": self.with_links(present_items(report["groups"], lang)),
             "watch": report["matches"],
         }
 
-    def start_update(self) -> dict:
+    def start_update(self, lang: str = "es") -> dict:
         with self.lock:
-            if self.update_state["running"]:
-                return self.update_state
-            self.update_state = {"running": True, "error": None}
-        threading.Thread(target=self.run_update, daemon=True).start()
-        return self.update_state
+            if not self.update_state["running"]:
+                self.update_state = {"running": True, "error": None}
+                threading.Thread(target=self.run_update, daemon=True).start()
+        return self.update_status(lang)
 
     def run_update(self) -> None:
         command = [sys.executable, str(TOOLS_DIR / "update_prices.py"),
@@ -139,22 +201,22 @@ class App:
         try:
             finished = subprocess.run(command, capture_output=True, timeout=900, check=False)
             if finished.returncode != 0:
-                error = "No se han podido descargar los precios. Comprueba tu conexión a Internet e inténtalo de nuevo."
+                error = "error.download"
         except (OSError, subprocess.SubprocessError):
-            error = "La actualización ha tardado demasiado. Inténtalo de nuevo más tarde."
+            error = "error.timeout"
         self.update_state = {"running": False, "error": error}
 
     def add_watch(self, name: str) -> dict:
         names = load_card_names(self.data_dir / "card_names.json")
         key = normalize_card_name(name)
         if not key:
-            raise UserError("Escribe el nombre de una carta.")
+            raise UserError("error.empty_card")
         if key not in names:
-            raise UserError(f"No existe ninguna carta llamada “{name.strip()}”.", suggestions(name, names))
+            raise UserError("error.no_card", suggestions(name, names), name=name.strip())
         with self.lock:
             items = wd.load_watchlist(self.watchlist_path)
             if any(item["key"] == key for item in items):
-                raise UserError(f"Ya estás vigilando {names[key]}.")
+                raise UserError("error.already_watched", name=names[key])
             wd.save_watchlist(self.watchlist_path, [*items, {"card_name": names[key], "finish": "any", "notes": ""}])
         return {"added": names[key]}
 
@@ -170,12 +232,15 @@ class App:
         for drop in context["catalog"]["drops"]:
             if normalize_drop_name(drop["name"]) == wanted:
                 return drop
-        raise UserError("No se encuentra ese drop.")
+        raise UserError("error.no_drop")
 
     def record_store(self, name: str, status: str, price_text: str) -> dict:
         if status not in STORE_CHOICES:
-            raise UserError("Elige una opción válida.")
-        price = parse_price(price_text, "El precio") if price_text.strip() else None
+            raise UserError("error.bad_choice")
+        try:
+            price = parse_price(price_text, "price") if price_text.strip() else None
+        except InputError:
+            raise UserError("error.bad_price") from None
         drop = self.catalog_drop(self.context(), name)
         with self.lock:
             record_store_check(self.data_dir / "store_status.csv", drop["name"], status, price, self.now())
@@ -183,8 +248,11 @@ class App:
 
     def save_link(self, name: str, url: str) -> dict:
         drop = self.catalog_drop(self.context(), name)
-        with self.lock:
-            saved = save_store_link(self.links_path, drop["name"], url)
+        try:
+            with self.lock:
+                saved = save_store_link(self.links_path, drop["name"], url)
+        except InputError:
+            raise UserError("error.bad_link") from None
         return {"drop": drop["name"], "url": saved}
 
     def search(self, query: str) -> dict:
@@ -193,7 +261,7 @@ class App:
         return {"results": [{"name": d["name"], "release_date": d.get("release_date"), "finish": d["finish"]}
                             for d in found]}
 
-    def detail(self, name: str) -> dict:
+    def detail(self, name: str, lang: str = "es") -> dict:
         now = self.now()
         context = self.context()
         drop = self.catalog_drop(context, name)
@@ -203,8 +271,8 @@ class App:
         decision = result["open_or_keep"]
         return {
             **self.with_links([item])[0],
-            "verdict": verdict(item),
-            "best_exit": EXIT_LABELS[decision["decision"]],
+            "verdict": verdict(item, lang),
+            "best_exit": text(lang, "exit." + decision["decision"]),
             "sealed_price": decision["sealed_trend"],
             "cards": [
                 {
@@ -224,9 +292,14 @@ class App:
 class UserError(ValueError):
     """Error que se muestra tal cual a la persona que usa la aplicación."""
 
-    def __init__(self, message: str, options: list[str] | None = None) -> None:
-        super().__init__(message)
+    def __init__(self, key: str, options: list[str] | None = None, **values: str) -> None:
+        super().__init__(text("es", key, **values))
+        self.key = key
+        self.values = values
         self.options = options or []
+
+    def message(self, lang: str) -> str:
+        return text(lang, self.key, **self.values)
 
 
 def make_handler(app: App, token: str) -> type[BaseHTTPRequestHandler]:
@@ -253,37 +326,46 @@ def make_handler(app: App, token: str) -> type[BaseHTTPRequestHandler]:
             port = self.server.server_address[1]
             return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
 
+        def lang(self) -> str:
+            chosen = self.headers.get("X-App-Lang", "")
+            return chosen if chosen in LANGUAGES else "es"
+
+        def send_error_key(self, code: int, key: str, options: list[str] | None = None) -> None:
+            self.send_json(code, {"error": text(self.lang(), key), "options": options or []})
+
         def respond(self, action) -> None:
+            lang = self.lang()
             try:
                 self.send_json(200, action())
             except UserError as error:
-                self.send_json(400, {"error": str(error), "options": error.options})
+                self.send_json(400, {"error": error.message(lang), "options": error.options})
             except (InputError, ad.InputError) as error:
-                self.send_json(400, {"error": str(error), "options": []})
+                message = str(error) if lang == "es" else text(lang, "error.unexpected")
+                self.send_json(400, {"error": message, "options": []})
             except FileNotFoundError:
-                self.send_json(409, {"error": "Primero hay que actualizar los precios.", "options": []})
+                self.send_error_key(409, "error.no_data")
             except Exception:  # La aplicación debe mostrar un mensaje comprensible ante cualquier fallo.
-                self.send_json(500, {"error": "Ha ocurrido un error inesperado. Pulsa “Actualizar precios” y vuelve a intentarlo.",
-                                     "options": []})
+                self.send_error_key(500, "error.unexpected")
 
         def do_GET(self) -> None:
             if not self.trusted_host():
-                self.send_json(403, {"error": "Acceso no permitido."})
+                self.send_error_key(403, "error.forbidden")
                 return
             url = urlparse(self.path)
             query = parse_qs(url.query)
             value = (query.get("q") or [""])[0]
+            lang = self.lang()
             routes = {
-                "/api/state": app.state,
+                "/api/state": lambda: app.state(lang),
                 "/api/search": lambda: app.search(value),
-                "/api/detail": lambda: app.detail(value),
+                "/api/detail": lambda: app.detail(value, lang),
             }
             if url.path == "/":
                 self.send_bytes(200, page, "text/html; charset=utf-8")
             elif url.path in routes:
                 self.respond(routes[url.path])
             else:
-                self.send_json(404, {"error": "No encontrado."})
+                self.send_error_key(404, "error.not_found")
 
         def do_POST(self) -> None:
             try:
@@ -292,29 +374,31 @@ def make_handler(app: App, token: str) -> type[BaseHTTPRequestHandler]:
                 length = -1
             if not 0 <= length <= MAX_BODY_BYTES:
                 self.close_connection = True
-                self.send_json(413, {"error": "Petición demasiado grande."})
+                self.send_error_key(413, "error.too_big")
                 return
             raw = self.rfile.read(length)  # Se lee siempre para que el navegador reciba la respuesta.
             if not self.trusted_host() or not secrets.compare_digest(self.headers.get("X-App-Token", ""), token):
-                self.send_json(403, {"error": "Acceso no permitido."})
+                self.send_error_key(403, "error.forbidden")
                 return
             try:
                 body = json.loads(raw or b"{}")
+                if not isinstance(body, dict):
+                    raise ValueError
             except ValueError:
-                self.send_json(400, {"error": "Petición no válida."})
+                self.send_error_key(400, "error.bad_request")
                 return
-            text = lambda key: str(body.get(key) or "")
+            field = lambda key: str(body.get(key) or "")
             routes = {
-                "/api/update": app.start_update,
-                "/api/watch/add": lambda: app.add_watch(text("name")),
-                "/api/watch/remove": lambda: app.remove_watch(text("name")),
-                "/api/store": lambda: app.record_store(text("drop"), text("status"), text("price")),
-                "/api/link": lambda: app.save_link(text("drop"), text("url")),
+                "/api/update": lambda: app.start_update(self.lang()),
+                "/api/watch/add": lambda: app.add_watch(field("name")),
+                "/api/watch/remove": lambda: app.remove_watch(field("name")),
+                "/api/store": lambda: app.record_store(field("drop"), field("status"), field("price")),
+                "/api/link": lambda: app.save_link(field("drop"), field("url")),
             }
             if self.path in routes:
                 self.respond(routes[self.path])
             else:
-                self.send_json(404, {"error": "No encontrado."})
+                self.send_error_key(404, "error.not_found")
 
     return Handler
 
@@ -341,9 +425,9 @@ def main() -> int:
 
     server = create_server(App())
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    print("Secret Lair Analyzer está abierto en tu navegador.")
-    print(f"Si no aparece, copia esta dirección en el navegador: {url}")
-    print("Para cerrar la aplicación, cierra esta ventana.")
+    print("Secret Lair Analyzer está abierto en tu navegador. / Secret Lair Analyzer is open in your browser.")
+    print(f"Si no aparece, copia esta dirección en el navegador / If it does not appear, copy this address into your browser: {url}")
+    print("Para cerrar la aplicación, cierra esta ventana. / To close the app, close this window.")
     if not args.no_browser:
         webbrowser.open(url)
     try:

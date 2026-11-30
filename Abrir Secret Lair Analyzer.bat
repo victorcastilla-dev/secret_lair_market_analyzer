@@ -14,13 +14,14 @@ if not defined PYTHON_CMD (
 if not defined PYTHON_CMD goto :missing_python
 
 echo.
-echo   Abriendo Secret Lair Analyzer...
+echo   Abriendo Secret Lair Analyzer... / Opening Secret Lair Analyzer...
 echo   No cierres esta ventana mientras uses la aplicacion.
+echo   Do not close this window while you use the app.
 echo.
 %PYTHON_CMD% tools\app.py %*
 if errorlevel 1 (
   echo.
-  echo   No se ha podido abrir la aplicacion.
+  echo   No se ha podido abrir la aplicacion. / The app could not be opened.
   pause
 )
 exit /b
@@ -38,6 +39,12 @@ echo   1. Se abrira la pagina de descarga en tu navegador.
 echo   2. Descarga e instala Python.
 echo   3. Marca la casilla "Add python.exe to PATH" durante la instalacion.
 echo   4. Vuelve a abrir este archivo con doble clic.
+echo.
+echo   To use this app you need Python, a free program.
+echo   1. The download page will open in your browser.
+echo   2. Download and install Python.
+echo   3. Tick "Add python.exe to PATH" during the installation.
+echo   4. Double-click this file again.
 echo.
 start "" "https://www.python.org/downloads/"
 pause

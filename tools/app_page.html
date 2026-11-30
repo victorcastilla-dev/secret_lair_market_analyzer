@@ -39,8 +39,10 @@ nav button[aria-selected="true"] { color: var(--text); border-bottom-color: var(
 button, .button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 button:disabled { opacity: .6; cursor: wait; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-input { font: inherit; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); width: 100%; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, select { font: inherit; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+input { width: 100%; }
+.header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .grow { flex: 1 1 240px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 12px 0; }
@@ -67,91 +69,189 @@ details { margin-top: 18px; } summary { cursor: pointer; font-weight: 600; min-h
 </head>
 <body>
 <header><div class="inner">
-  <div><h1>Secret Lair Analyzer</h1><p class="muted" id="dataDate">Preparando…</p></div>
-  <button class="primary" id="updateButton">Actualizar precios</button>
+  <div><h1>Secret Lair Analyzer</h1><p class="muted" id="dataDate"></p></div>
+  <div class="header-actions">
+    <label class="muted" for="langSelect" data-i18n="language"></label>
+    <select id="langSelect"><option value="es">Español</option><option value="en">English</option></select>
+    <button class="primary" id="updateButton"></button>
+  </div>
 </div></header>
 <nav><div class="inner" role="tablist">
-  <button role="tab" data-tab="deals" aria-selected="true">Qué comprar</button>
-  <button role="tab" data-tab="watch" aria-selected="false">Mis cartas</button>
-  <button role="tab" data-tab="search" aria-selected="false">Buscar un drop</button>
-  <button role="tab" data-tab="help" aria-selected="false">Ayuda</button>
+  <button role="tab" data-tab="deals" aria-selected="true" data-i18n="tab.deals"></button>
+  <button role="tab" data-tab="watch" aria-selected="false" data-i18n="tab.watch"></button>
+  <button role="tab" data-tab="search" aria-selected="false" data-i18n="tab.search"></button>
+  <button role="tab" data-tab="help" aria-selected="false" data-i18n="tab.help"></button>
 </div></nav>
 <main>
   <div id="message" class="notice hidden" role="status"></div>
 
   <section id="setup" class="card hidden">
-    <h2 style="margin-top:0">Bienvenido</h2>
-    <p>Antes de empezar hay que descargar los precios. Solo tienes que pulsar el botón y esperar uno o dos minutos.</p>
-    <button class="primary" id="setupButton">Preparar la aplicación</button>
+    <h2 style="margin-top:0" data-i18n="setup.title"></h2>
+    <p data-i18n="setup.text"></p>
+    <button class="primary" id="setupButton"></button>
   </section>
 
   <section id="tab-deals" class="hidden">
     <div id="alerts"></div>
-    <h2>Drops recientes y próximos</h2>
-    <p class="muted">Ganancia estimada tras descontar un <span id="sellingCost">20</span> % de costes de venta, sin contar el envío de tu compra. Son estimaciones, no una garantía.</p>
+    <h2 data-i18n="deals.title"></h2>
+    <p class="muted" id="dealsNote"></p>
     <div id="deals"></div>
-    <details id="otherDetails"><summary id="otherSummary">Ver los que no compensan</summary><div id="others"></div></details>
+    <details id="otherDetails"><summary id="otherSummary"></summary><div id="others"></div></details>
   </section>
 
   <section id="tab-watch" class="hidden">
-    <h2>Cartas que quieres vigilar</h2>
-    <p class="muted">Te avisaremos cuando una de estas cartas aparezca en un Secret Lair nuevo. Escribe el nombre en inglés.</p>
+    <h2 data-i18n="watch.title"></h2>
+    <p class="muted" data-i18n="watch.text"></p>
     <form id="watchForm" class="row">
-      <div class="grow"><label class="muted" for="watchName">Nombre de la carta</label><input id="watchName" autocomplete="off" placeholder="Por ejemplo: Sol Ring"></div>
-      <button class="primary" type="submit" style="align-self:flex-end">Añadir</button>
+      <div class="grow"><label class="muted" for="watchName" data-i18n="watch.label"></label><input id="watchName" autocomplete="off" placeholder="Sol Ring"></div>
+      <button class="primary" type="submit" style="align-self:flex-end" data-i18n="watch.add"></button>
     </form>
     <div id="watchOptions" class="actions"></div>
     <div id="watchList"></div>
   </section>
 
   <section id="tab-search" class="hidden">
-    <h2>Buscar un drop</h2>
+    <h2 data-i18n="search.title"></h2>
     <form id="searchForm" class="row">
-      <div class="grow"><label class="muted" for="searchText">Nombre del drop</label><input id="searchText" autocomplete="off" placeholder="Por ejemplo: Star Trek"></div>
-      <button class="primary" type="submit" style="align-self:flex-end">Buscar</button>
+      <div class="grow"><label class="muted" for="searchText" data-i18n="search.label"></label><input id="searchText" autocomplete="off" placeholder="Star Trek"></div>
+      <button class="primary" type="submit" style="align-self:flex-end" data-i18n="search.button"></button>
     </form>
     <div id="searchResults"></div>
     <div id="detail"></div>
   </section>
 
   <section id="tab-help" class="hidden">
-    <h2>Cómo se usa</h2>
+    <h2 data-i18n="help.title"></h2>
     <div class="card">
-      <p><strong>1. Pulsa “Actualizar precios”</strong> cuando quieras ver la información más reciente.</p>
-      <p><strong>2. Mira “Qué comprar”.</strong> Los drops más interesantes aparecen primero.</p>
-      <p><strong>3. Comprueba la tienda oficial.</strong> Si un drop te interesa, pulsa “Buscar en la tienda” y después marca lo que veas: “A la venta”, “En preventa” o “Agotado”.</p>
-      <p><strong>Truco:</strong> cuando encuentres la página de un drop, copia su dirección y pulsa “Guardar enlace”. Desde entonces, “Ver este drop en la tienda” te llevará directo.</p>
-      <p><strong>4. Decide con calma.</strong> Tu comprobación vale durante 24 horas.</p>
+      <p data-i18n-html="help.step1"></p>
+      <p data-i18n-html="help.step2"></p>
+      <p data-i18n-html="help.step3"></p>
+      <p data-i18n-html="help.tip"></p>
+      <p data-i18n-html="help.step4"></p>
     </div>
-    <h2>Qué significa cada resultado</h2>
+    <h2 data-i18n="help.meaning"></h2>
     <div class="card">
-      <p><span class="badge good">Buena oportunidad</span> Está a la venta y deja margen incluso en el caso prudente.</p>
-      <p><span class="badge maybe">Interesante, con riesgo</span> Puede dar beneficio, pero también pérdidas.</p>
-      <p><span class="badge check">Comprueba si sigue a la venta</span> Parece interesante, pero falta confirmarlo en la tienda.</p>
-      <p><span class="badge bad">No compensa</span> Su valor estimado no cubre el precio y los costes.</p>
+      <p><span class="badge good" data-i18n="badge.good"></span> <span data-i18n="badge.good.text"></span></p>
+      <p><span class="badge maybe" data-i18n="badge.maybe"></span> <span data-i18n="badge.maybe.text"></span></p>
+      <p><span class="badge check" data-i18n="badge.check"></span> <span data-i18n="badge.check.text"></span></p>
+      <p><span class="badge bad" data-i18n="badge.bad"></span> <span data-i18n="badge.bad.text"></span></p>
     </div>
-    <p class="muted">Esta herramienta orienta tu decisión, pero no garantiza beneficios. Comprueba siempre el precio final en la tienda antes de comprar.</p>
+    <p class="muted" data-i18n="help.disclaimer"></p>
   </section>
 </main>
 
 <script>
 const TOKEN = "__APP_TOKEN__";
 const STORE_URL = "https://secretlair.wizards.com/eu/en";
-const STATUS_LABELS = { IN_STOCK: "A la venta", PREORDER: "En preventa", SOLD_OUT: "Agotado", RETIRED: "Retirado", COMING_SOON: "Próximamente", UNVERIFIED: "Sin comprobar" };
-const SOURCE_LABELS = { "precio real": "precio real", "estimación": "estimado", "versiones anteriores": "según versiones anteriores" };
+const I18N = {
+  es: {
+    locale: "es-ES", language: "Idioma",
+    "data.loading": "Preparando…", "data.none": "Aún no hay datos", "data.date": "Precios del {date}",
+    "update.button": "Actualizar precios", "update.running": "Actualizando…", "update.started": "Descargando precios. Puede tardar uno o dos minutos.", "update.done": "Precios actualizados.",
+    "tab.deals": "Qué comprar", "tab.watch": "Mis cartas", "tab.search": "Buscar un drop", "tab.help": "Ayuda",
+    "setup.title": "Bienvenido", "setup.text": "Antes de empezar hay que descargar los precios. Solo tienes que pulsar el botón y esperar uno o dos minutos.",
+    "setup.button": "Preparar la aplicación", "setup.running": "Descargando precios…",
+    "deals.title": "Drops recientes y próximos",
+    "deals.note": "Ganancia estimada tras descontar un {cost} % de costes de venta, sin contar el envío de tu compra. Son estimaciones, no una garantía.",
+    "deals.none": "Ahora mismo no hay drops recomendables.", "deals.others": "Ver los que no compensan ({count})",
+    "watch.title": "Cartas que quieres vigilar", "watch.text": "Te avisaremos cuando una de estas cartas aparezca en un Secret Lair nuevo. Escribe el nombre en inglés.",
+    "watch.label": "Nombre de la carta", "watch.add": "Añadir", "watch.remove": "Quitar", "watch.none": "Aún no vigilas ninguna carta.",
+    "watch.added": "{name} añadida a tus cartas.", "watch.removed": "{name} quitada de tus cartas.", "watch.suggest": "¿Querías decir?",
+    "watch.alert": "¡{name} aparece en un Secret Lair reciente!", "watch.unassigned": "Nueva impresión, todavía sin drop asignado",
+    "watch.in": "Aparece en: {drops}", "watch.history": "Ha salido en {count} drops. El último, el {date}.", "watch.never": "Todavía no ha salido en ningún drop.",
+    "search.title": "Buscar un drop", "search.label": "Nombre del drop", "search.button": "Buscar", "search.none": "No se ha encontrado ningún drop con ese nombre.", "search.open": "Ver análisis",
+    "drop.release": "Sale el {date}", "drop.new": "Nuevo", "drop.yourCard": "Tu carta: {name}",
+    "drop.price": "Precio", "drop.approx": " (aproximado)", "drop.value": "Valor", "drop.margin": "Ganancia estimada", "drop.cautious": "En el caso prudente",
+    "source.precio real": "precio real", "source.estimación": "estimado", "source.versiones anteriores": "según versiones anteriores",
+    "store.open": "Ver este drop en la tienda", "store.find": "Buscar en la tienda", "store.saveLink": "Guardar enlace", "store.changeLink": "Cambiar enlace",
+    "store.after": "Después de mirarlo, marca lo que has visto:", "store.detail": "Ver detalle",
+    "store.copied": "Hemos copiado el nombre del drop. ", "store.findHelp": "Busca “{name}” en la tienda. Cuando lo encuentres, copia la dirección de su página y pulsa “Guardar enlace”: la próxima vez irás directo.",
+    "store.prompt": "Pega la dirección de la página de “{name}” en la tienda oficial.\nDéjalo vacío para borrar el enlace.",
+    "store.linkSaved": "Enlace guardado para {name}.", "store.linkRemoved": "Enlace borrado para {name}.", "store.saved": "Guardado: {name} · {status}.",
+    "status.IN_STOCK": "A la venta", "status.PREORDER": "En preventa", "status.SOLD_OUT": "Agotado", "status.RETIRED": "Retirado", "status.COMING_SOON": "Próximamente", "status.UNVERIFIED": "Sin comprobar",
+    "detail.loading": "Analizando…", "detail.exit": "Mejor forma de vender", "detail.sealed": "Precio del producto cerrado: {price}",
+    "detail.cards": "Cartas del drop", "detail.card": "Carta", "detail.quantity": "Cantidad", "detail.current": "Precio actual", "detail.estimate": "Valor estimado",
+    "detail.prior": "Versiones anteriores", "detail.priorValue": "{count} · media {price}", "detail.noPrior": "Ninguna",
+    "help.title": "Cómo se usa",
+    "help.step1": "<strong>1. Pulsa “Actualizar precios”</strong> cuando quieras ver la información más reciente.",
+    "help.step2": "<strong>2. Mira “Qué comprar”.</strong> Los drops más interesantes aparecen primero.",
+    "help.step3": "<strong>3. Comprueba la tienda oficial.</strong> Si un drop te interesa, pulsa “Buscar en la tienda” y después marca lo que veas: “A la venta”, “En preventa” o “Agotado”.",
+    "help.tip": "<strong>Truco:</strong> cuando encuentres la página de un drop, copia su dirección y pulsa “Guardar enlace”. Desde entonces, “Ver este drop en la tienda” te llevará directo.",
+    "help.step4": "<strong>4. Decide con calma.</strong> Tu comprobación vale durante 24 horas.",
+    "help.meaning": "Qué significa cada resultado",
+    "badge.good": "Buena oportunidad", "badge.good.text": "Está a la venta y deja margen incluso en el caso prudente.",
+    "badge.maybe": "Interesante, con riesgo", "badge.maybe.text": "Puede dar beneficio, pero también pérdidas.",
+    "badge.check": "Comprueba si sigue a la venta", "badge.check.text": "Parece interesante, pero falta confirmarlo en la tienda.",
+    "badge.bad": "No compensa", "badge.bad.text": "Su valor estimado no cubre el precio y los costes.",
+    "help.disclaimer": "Esta herramienta orienta tu decisión, pero no garantiza beneficios. Comprueba siempre el precio final en la tienda antes de comprar.",
+    "common.noData": "Sin datos", "common.noDate": "Sin fecha", "common.error": "Ha ocurrido un error."
+  },
+  en: {
+    locale: "en-GB", language: "Language",
+    "data.loading": "Loading…", "data.none": "No data yet", "data.date": "Prices from {date}",
+    "update.button": "Update prices", "update.running": "Updating…", "update.started": "Downloading prices. It may take one or two minutes.", "update.done": "Prices updated.",
+    "tab.deals": "What to buy", "tab.watch": "My cards", "tab.search": "Find a drop", "tab.help": "Help",
+    "setup.title": "Welcome", "setup.text": "Before you start, the prices need to be downloaded. Just press the button and wait one or two minutes.",
+    "setup.button": "Set up the app", "setup.running": "Downloading prices…",
+    "deals.title": "Recent and upcoming drops",
+    "deals.note": "Estimated profit after taking off {cost}% for selling costs, not counting shipping on your purchase. These are estimates, not a guarantee.",
+    "deals.none": "There are no recommended drops right now.", "deals.others": "Show the ones that are not worth it ({count})",
+    "watch.title": "Cards you want to watch", "watch.text": "We will let you know when one of these cards appears in a new Secret Lair. Type the English name.",
+    "watch.label": "Card name", "watch.add": "Add", "watch.remove": "Remove", "watch.none": "You are not watching any cards yet.",
+    "watch.added": "{name} added to your cards.", "watch.removed": "{name} removed from your cards.", "watch.suggest": "Did you mean?",
+    "watch.alert": "{name} appears in a recent Secret Lair!", "watch.unassigned": "New printing, not yet assigned to a drop",
+    "watch.in": "Appears in: {drops}", "watch.history": "It has been in {count} drops. The latest on {date}.", "watch.never": "It has not been in any drop yet.",
+    "search.title": "Find a drop", "search.label": "Drop name", "search.button": "Search", "search.none": "No drop with that name was found.", "search.open": "See analysis",
+    "drop.release": "Out on {date}", "drop.new": "New", "drop.yourCard": "Your card: {name}",
+    "drop.price": "Price", "drop.approx": " (approximate)", "drop.value": "Value", "drop.margin": "Estimated profit", "drop.cautious": "In the cautious case",
+    "source.precio real": "real price", "source.estimación": "estimated", "source.versiones anteriores": "based on earlier versions",
+    "store.open": "See this drop in the store", "store.find": "Find it in the store", "store.saveLink": "Save link", "store.changeLink": "Change link",
+    "store.after": "After checking it, mark what you saw:", "store.detail": "See details",
+    "store.copied": "We copied the drop name. ", "store.findHelp": "Search for “{name}” in the store. When you find it, copy its page address and press “Save link”: next time you will go straight there.",
+    "store.prompt": "Paste the address of the “{name}” page in the official store.\nLeave it empty to delete the link.",
+    "store.linkSaved": "Link saved for {name}.", "store.linkRemoved": "Link deleted for {name}.", "store.saved": "Saved: {name} · {status}.",
+    "status.IN_STOCK": "On sale", "status.PREORDER": "Pre-order", "status.SOLD_OUT": "Sold out", "status.RETIRED": "Retired", "status.COMING_SOON": "Coming soon", "status.UNVERIFIED": "Not checked",
+    "detail.loading": "Analysing…", "detail.exit": "Best way to sell", "detail.sealed": "Sealed product price: {price}",
+    "detail.cards": "Cards in the drop", "detail.card": "Card", "detail.quantity": "Quantity", "detail.current": "Current price", "detail.estimate": "Estimated value",
+    "detail.prior": "Earlier versions", "detail.priorValue": "{count} · median {price}", "detail.noPrior": "None",
+    "help.title": "How to use it",
+    "help.step1": "<strong>1. Press “Update prices”</strong> whenever you want the latest information.",
+    "help.step2": "<strong>2. Look at “What to buy”.</strong> The most interesting drops come first.",
+    "help.step3": "<strong>3. Check the official store.</strong> If a drop interests you, press “Find it in the store” and then mark what you see: “On sale”, “Pre-order” or “Sold out”.",
+    "help.tip": "<strong>Tip:</strong> when you find a drop’s page, copy its address and press “Save link”. From then on, “See this drop in the store” takes you straight there.",
+    "help.step4": "<strong>4. Take your time.</strong> Your check is valid for 24 hours.",
+    "help.meaning": "What each result means",
+    "badge.good": "Good opportunity", "badge.good.text": "It is on sale and leaves a margin even in the cautious case.",
+    "badge.maybe": "Interesting, but risky", "badge.maybe.text": "It may make a profit, but it may also lose money.",
+    "badge.check": "Check if it is still on sale", "badge.check.text": "It looks interesting, but it still needs confirming in the store.",
+    "badge.bad": "Not worth it", "badge.bad.text": "Its estimated value does not cover the price and costs.",
+    "help.disclaimer": "This tool guides your decision but does not guarantee profits. Always check the final price in the store before buying.",
+    "common.noData": "No data", "common.noDate": "No date", "common.error": "Something went wrong."
+  }
+};
+function savedLang() {
+  try { const value = localStorage.getItem("lang"); if (I18N[value]) return value; } catch (error) { /* sin almacenamiento */ }
+  return (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en";
+}
+let LANG = savedLang();
+let lastState = null;
+const t = (key, values = {}) => (I18N[LANG][key] ?? I18N.es[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const euro = value => value === null || value === undefined ? "Sin datos" : Number(value).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
-const signed = value => value === null || value === undefined ? "Sin datos" : (Number(value) > 0 ? "+" : "") + euro(value);
+const euro = value => value === null || value === undefined ? t("common.noData") : Number(value).toLocaleString(t("locale"), { style: "currency", currency: "EUR" });
+const signed = value => value === null || value === undefined ? t("common.noData") : (Number(value) > 0 ? "+" : "") + euro(value);
 const tone = value => value === null || value === undefined ? "" : Number(value) > 0 ? "positive" : "negative";
-const niceDate = text => { const d = new Date(text); return Number.isNaN(d.getTime()) ? (text || "Sin fecha") : d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }); };
+const niceDate = text => { const d = new Date(text); return Number.isNaN(d.getTime()) ? (text || t("common.noDate")) : d.toLocaleDateString(t("locale"), { day: "numeric", month: "long", year: "numeric" }); };
+const statusLabel = status => I18N[LANG]["status." + status] ? t("status." + status) : status;
 let polling = null;
+let updating = false;
 
 async function api(path, body) {
-  const options = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-App-Token": TOKEN }, body: JSON.stringify(body) };
+  const headers = { "X-App-Lang": LANG };
+  const options = body === undefined ? { headers } : { method: "POST", headers: { ...headers, "Content-Type": "application/json", "X-App-Token": TOKEN }, body: JSON.stringify(body) };
   const response = await fetch(path, options);
   const data = await response.json();
-  if (!response.ok) { const error = new Error(data.error || "Ha ocurrido un error."); error.options = data.options || []; throw error; }
+  if (!response.ok) { const error = new Error(data.error || t("common.error")); error.options = data.options || []; throw error; }
   return data;
 }
 function notify(text, kind = "check") {
@@ -161,6 +261,14 @@ function notify(text, kind = "check") {
   clearTimeout(notify.timer);
   notify.timer = setTimeout(() => box.classList.add("hidden"), 7000);
 }
+function applyLanguage() {
+  document.documentElement.lang = LANG;
+  $("langSelect").value = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(node => { node.textContent = t(node.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(node => { node.innerHTML = t(node.dataset.i18nHtml); });
+  setUpdating(updating);
+  if (!lastState) $("dataDate").textContent = t("data.loading");
+}
 function showTab(name) {
   document.querySelectorAll("[role=tab]").forEach(tab => tab.setAttribute("aria-selected", String(tab.dataset.tab === name)));
   ["deals", "watch", "search", "help"].forEach(tab => $("tab-" + tab).classList.toggle("hidden", tab !== name));
@@ -168,65 +276,68 @@ function showTab(name) {
 function storeButtons(item) {
   const safe = esc(item.drop);
   const open = item.store_url
-    ? `<a class="button primary" href="${esc(item.store_url)}" target="_blank" rel="noopener noreferrer">Ver este drop en la tienda</a>`
-    : `<button class="primary" data-find="${safe}">Buscar en la tienda</button>`;
+    ? `<a class="button primary" href="${esc(item.store_url)}" target="_blank" rel="noopener noreferrer">${esc(t("store.open"))}</a>`
+    : `<button class="primary" data-find="${safe}">${esc(t("store.find"))}</button>`;
   return `<div class="actions">
     ${open}
-    <button data-link="${safe}" data-url="${esc(item.store_url || "")}">${item.store_url ? "Cambiar enlace" : "Guardar enlace"}</button>
+    <button data-link="${safe}" data-url="${esc(item.store_url || "")}">${esc(t(item.store_url ? "store.changeLink" : "store.saveLink"))}</button>
   </div>
-  <p class="muted" style="margin-top:10px">Después de mirarlo, marca lo que has visto:</p>
+  <p class="muted" style="margin-top:10px">${esc(t("store.after"))}</p>
   <div class="actions" style="margin-top:4px">
-    <button data-store="IN_STOCK" data-drop="${safe}">A la venta</button>
-    <button data-store="PREORDER" data-drop="${safe}">En preventa</button>
-    <button data-store="SOLD_OUT" data-drop="${safe}">Agotado</button>
-    <button data-detail="${safe}">Ver detalle</button>
+    <button data-store="IN_STOCK" data-drop="${safe}">${esc(t("status.IN_STOCK"))}</button>
+    <button data-store="PREORDER" data-drop="${safe}">${esc(t("status.PREORDER"))}</button>
+    <button data-store="SOLD_OUT" data-drop="${safe}">${esc(t("status.SOLD_OUT"))}</button>
+    <button data-detail="${safe}">${esc(t("store.detail"))}</button>
   </div>`;
 }
 function dropCard(item) {
-  const flags = [item.is_new ? "Nuevo" : "", ...item.watched.map(card => "Tu carta: " + card)].filter(Boolean);
-  const basePrice = item.pvp_source === "base" ? " (aproximado)" : "";
+  const flags = [item.is_new ? t("drop.new") : "", ...item.watched.map(card => t("drop.yourCard", { name: card }))].filter(Boolean);
+  const basePrice = item.pvp_source === "base" ? t("drop.approx") : "";
+  const source = I18N[LANG]["source." + item.value_source] || "";
   return `<article class="card">
-    <div class="card-top"><div><h3>${esc(item.drop)}</h3><p class="muted">Sale el ${esc(niceDate(item.release_date))} · ${esc(STATUS_LABELS[item.status] || item.status)}</p></div>
+    <div class="card-top"><div><h3>${esc(item.drop)}</h3><p class="muted">${esc(t("drop.release", { date: niceDate(item.release_date) }))} · ${esc(statusLabel(item.status))}</p></div>
     <span class="badge ${esc(item.verdict.code)}">${esc(item.verdict.title)}</span></div>
     <p>${esc(item.verdict.text)}</p>
     ${flags.length ? `<p class="muted"><strong>${esc(flags.join(" · "))}</strong></p>` : ""}
     <div class="numbers">
-      <div><span class="muted">Precio${basePrice}</span><strong>${euro(item.pvp)}</strong></div>
-      <div><span class="muted">Valor ${esc(SOURCE_LABELS[item.value_source] || "")}</span><strong>${euro(item.value)}</strong></div>
-      <div><span class="muted">Ganancia estimada</span><strong class="${tone(item.margin)}">${signed(item.margin)}</strong></div>
-      <div><span class="muted">En el caso prudente</span><strong class="${tone(item.conservative_margin)}">${signed(item.conservative_margin)}</strong></div>
+      <div><span class="muted">${esc(t("drop.price") + basePrice)}</span><strong>${euro(item.pvp)}</strong></div>
+      <div><span class="muted">${esc(t("drop.value"))} ${esc(source)}</span><strong>${euro(item.value)}</strong></div>
+      <div><span class="muted">${esc(t("drop.margin"))}</span><strong class="${tone(item.margin)}">${signed(item.margin)}</strong></div>
+      <div><span class="muted">${esc(t("drop.cautious"))}</span><strong class="${tone(item.conservative_margin)}">${signed(item.conservative_margin)}</strong></div>
     </div>
     ${storeButtons(item)}
   </article>`;
 }
 function renderState(state) {
+  lastState = state;
   $("setup").classList.toggle("hidden", state.ready);
   document.querySelector("nav").classList.toggle("hidden", !state.ready);
   $("updateButton").classList.toggle("hidden", !state.ready);
-  if (!state.ready) { ["deals", "watch", "search", "help"].forEach(tab => $("tab-" + tab).classList.add("hidden")); $("dataDate").textContent = "Aún no hay datos"; return; }
+  if (!state.ready) { ["deals", "watch", "search", "help"].forEach(tab => $("tab-" + tab).classList.add("hidden")); $("dataDate").textContent = t("data.none"); return; }
   if (document.querySelectorAll("section:not(.hidden):not(#setup)").length === 0) showTab("deals");
-  $("dataDate").textContent = "Precios del " + niceDate(state.guide);
-  $("sellingCost").textContent = Math.round(Number(state.selling_cost) * 100);
+  $("dataDate").textContent = t("data.date", { date: niceDate(state.guide) });
+  $("dealsNote").textContent = t("deals.note", { cost: Math.round(Number(state.selling_cost) * 100) });
   const main = state.items.filter(item => !["bad", "out"].includes(item.verdict.code));
   const other = state.items.filter(item => ["bad", "out"].includes(item.verdict.code));
-  $("deals").innerHTML = main.map(dropCard).join("") || `<div class="card">Ahora mismo no hay drops recomendables.</div>`;
+  $("deals").innerHTML = main.map(dropCard).join("") || `<div class="card">${esc(t("deals.none"))}</div>`;
   $("others").innerHTML = other.map(dropCard).join("");
   $("otherDetails").classList.toggle("hidden", !other.length);
-  $("otherSummary").textContent = `Ver los que no compensan (${other.length})`;
+  $("otherSummary").textContent = t("deals.others", { count: other.length });
   const alerts = state.watch.filter(card => card.alerts.length || card.unassigned_prints.length);
-  $("alerts").innerHTML = alerts.map(card => `<div class="notice good"><strong>¡${esc(card.card_name)} aparece en un Secret Lair reciente!</strong><br>${esc(card.alerts.join(", ") || "Nueva impresión, todavía sin drop asignado")}</div>`).join("");
+  $("alerts").innerHTML = alerts.map(card => `<div class="notice good"><strong>${esc(t("watch.alert", { name: card.card_name }))}</strong><br>${esc(card.alerts.join(", ") || t("watch.unassigned"))}</div>`).join("");
   $("watchList").innerHTML = state.watch.length ? state.watch.map(card => `<div class="card card-top">
-    <div><h3>${esc(card.card_name)}</h3><p class="muted">${card.alerts.length ? "Aparece en: " + esc(card.alerts.join(", ")) : card.total_drops ? `Ha salido en ${card.total_drops} drops. El último, el ${esc(niceDate(card.latest_release))}.` : "Todavía no ha salido en ningún drop."}</p></div>
-    <button data-remove="${esc(card.card_name)}">Quitar</button></div>`).join("") : `<div class="card">Aún no vigilas ninguna carta.</div>`;
+    <div><h3>${esc(card.card_name)}</h3><p class="muted">${esc(card.alerts.length ? t("watch.in", { drops: card.alerts.join(", ") }) : card.total_drops ? t("watch.history", { count: card.total_drops, date: niceDate(card.latest_release) }) : t("watch.never"))}</p></div>
+    <button data-remove="${esc(card.card_name)}">${esc(t("watch.remove"))}</button></div>`).join("") : `<div class="card">${esc(t("watch.none"))}</div>`;
 }
 async function refresh() {
   try { renderState(await api("/api/state")); }
   catch (error) { notify(error.message, "bad"); }
 }
 function setUpdating(active) {
+  updating = active;
   ["updateButton", "setupButton"].forEach(id => { $(id).disabled = active; });
-  $("updateButton").textContent = active ? "Actualizando…" : "Actualizar precios";
-  $("setupButton").textContent = active ? "Descargando precios…" : "Preparar la aplicación";
+  $("updateButton").textContent = t(active ? "update.running" : "update.button");
+  $("setupButton").textContent = t(active ? "setup.running" : "setup.button");
 }
 async function watchUpdate() {
   setUpdating(true);
@@ -237,11 +348,11 @@ async function watchUpdate() {
     clearInterval(polling);
     setUpdating(false);
     renderState(state);
-    if (state.update.error) notify(state.update.error, "bad"); else notify("Precios actualizados.", "good");
+    if (state.update.error) notify(state.update.error, "bad"); else notify(t("update.done"), "good");
   }, 3000);
 }
 async function startUpdate() {
-  notify("Descargando precios. Puede tardar uno o dos minutos.");
+  notify(t("update.started"));
   try { await api("/api/update", {}); watchUpdate(); }
   catch (error) { notify(error.message, "bad"); }
 }
@@ -250,26 +361,28 @@ async function addWatch(name) {
   try {
     const result = await api("/api/watch/add", { name });
     $("watchName").value = "";
-    notify(`${result.added} añadida a tus cartas.`, "good");
+    notify(t("watch.added", { name: result.added }), "good");
     refresh();
   } catch (error) {
     notify(error.message, "bad");
-    if (error.options.length) $("watchOptions").innerHTML = `<span class="muted">¿Querías decir?</span>` + error.options.map(option => `<button type="button" data-suggest="${esc(option)}">${esc(option)}</button>`).join("");
+    if (error.options.length) $("watchOptions").innerHTML = `<span class="muted">${esc(t("watch.suggest"))}</span>` + error.options.map(option => `<button type="button" data-suggest="${esc(option)}">${esc(option)}</button>`).join("");
   }
 }
+let detailName = null;
 async function showDetail(name) {
+  detailName = name;
   showTab("search");
   $("searchResults").innerHTML = "";
-  $("detail").innerHTML = `<div class="card"><span class="spinner"></span> Analizando…</div>`;
+  $("detail").innerHTML = `<div class="card"><span class="spinner"></span> ${esc(t("detail.loading"))}</div>`;
   try {
     const item = await api("/api/detail?q=" + encodeURIComponent(name));
-    $("detail").innerHTML = dropCard(item) + `<div class="card"><h3>Mejor forma de vender</h3><p>${esc(item.best_exit)}</p>
-      ${item.sealed_price ? `<p class="muted">Precio del producto cerrado: ${euro(item.sealed_price)}</p>` : ""}</div>
-      <div class="card"><h3>Cartas del drop</h3><div class="table-wrap"><table><thead><tr><th>Carta</th><th class="num">Cantidad</th><th class="num">Precio actual</th><th class="num">Valor estimado</th><th class="num">Versiones anteriores</th></tr></thead><tbody>
-      ${item.cards.map(card => `<tr><td>${esc(card.name)}</td><td class="num">${card.quantity}</td><td class="num">${euro(card.price)}</td><td class="num">${euro(card.estimate)}</td><td class="num">${card.prior_count ? `${card.prior_count} · media ${euro(card.prior_median)}` : "Ninguna"}</td></tr>`).join("")}
+    $("detail").innerHTML = dropCard(item) + `<div class="card"><h3>${esc(t("detail.exit"))}</h3><p>${esc(item.best_exit)}</p>
+      ${item.sealed_price ? `<p class="muted">${esc(t("detail.sealed", { price: euro(item.sealed_price) }))}</p>` : ""}</div>
+      <div class="card"><h3>${esc(t("detail.cards"))}</h3><div class="table-wrap"><table><thead><tr><th>${esc(t("detail.card"))}</th><th class="num">${esc(t("detail.quantity"))}</th><th class="num">${esc(t("detail.current"))}</th><th class="num">${esc(t("detail.estimate"))}</th><th class="num">${esc(t("detail.prior"))}</th></tr></thead><tbody>
+      ${item.cards.map(card => `<tr><td>${esc(card.name)}</td><td class="num">${esc(card.quantity)}</td><td class="num">${euro(card.price)}</td><td class="num">${euro(card.estimate)}</td><td class="num">${esc(card.prior_count ? t("detail.priorValue", { count: card.prior_count, price: euro(card.prior_median) }) : t("detail.noPrior"))}</td></tr>`).join("")}
       </tbody></table></div></div>`;
     $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (error) { $("detail").innerHTML = ""; notify(error.message, "bad"); }
+  } catch (error) { $("detail").innerHTML = ""; detailName = null; notify(error.message, "bad"); }
 }
 document.addEventListener("click", async event => {
   const target = event.target.closest("button");
@@ -277,27 +390,38 @@ document.addEventListener("click", async event => {
   if (target.dataset.tab) showTab(target.dataset.tab);
   if (target.dataset.detail) showDetail(target.dataset.detail);
   if (target.dataset.suggest) addWatch(target.dataset.suggest);
-  if (target.dataset.remove) { await api("/api/watch/remove", { name: target.dataset.remove }); notify(`${target.dataset.remove} quitada de tus cartas.`); refresh(); }
+  if (target.dataset.remove) {
+    try { await api("/api/watch/remove", { name: target.dataset.remove }); notify(t("watch.removed", { name: target.dataset.remove })); refresh(); }
+    catch (error) { notify(error.message, "bad"); }
+  }
   if (target.dataset.find) {
     const copying = navigator.clipboard ? navigator.clipboard.writeText(target.dataset.find) : Promise.reject();
     window.open(STORE_URL, "_blank", "noopener");
     const copied = await copying.then(() => true, () => false);
-    notify(`${copied ? "Hemos copiado el nombre del drop. " : ""}Busca “${target.dataset.find}” en la tienda. Cuando lo encuentres, copia la dirección de su página y pulsa “Guardar enlace”: la próxima vez irás directo.`);
+    notify((copied ? t("store.copied") : "") + t("store.findHelp", { name: target.dataset.find }));
   }
   if (target.dataset.link !== undefined) {
-    const answer = window.prompt(`Pega la dirección de la página de “${target.dataset.link}” en la tienda oficial.\nDéjalo vacío para borrar el enlace.`, target.dataset.url);
+    const answer = window.prompt(t("store.prompt", { name: target.dataset.link }), target.dataset.url);
     if (answer === null) return;
     try {
       const result = await api("/api/link", { drop: target.dataset.link, url: answer });
-      notify(result.url ? `Enlace guardado para ${result.drop}.` : `Enlace borrado para ${result.drop}.`, "good");
+      notify(t(result.url ? "store.linkSaved" : "store.linkRemoved", { name: result.drop }), "good");
       refresh();
-      if (!$("tab-search").classList.contains("hidden") && $("detail").innerHTML) showDetail(result.drop);
+      if (!$("tab-search").classList.contains("hidden") && detailName) showDetail(result.drop);
     } catch (error) { notify(error.message, "bad"); }
   }
   if (target.dataset.store) {
-    try { await api("/api/store", { drop: target.dataset.drop, status: target.dataset.store, price: "" }); notify(`Guardado: ${target.dataset.drop} · ${STATUS_LABELS[target.dataset.store]}.`, "good"); refresh(); }
+    try { await api("/api/store", { drop: target.dataset.drop, status: target.dataset.store, price: "" }); notify(t("store.saved", { name: target.dataset.drop, status: statusLabel(target.dataset.store) }), "good"); refresh(); }
     catch (error) { notify(error.message, "bad"); }
   }
+});
+$("langSelect").addEventListener("change", () => {
+  LANG = I18N[$("langSelect").value] ? $("langSelect").value : "es";
+  try { localStorage.setItem("lang", LANG); } catch (error) { /* sin almacenamiento */ }
+  applyLanguage();
+  $("watchOptions").innerHTML = "";
+  if (lastState) refresh();
+  if (detailName && !$("tab-search").classList.contains("hidden")) showDetail(detailName);
 });
 $("updateButton").addEventListener("click", startUpdate);
 $("setupButton").addEventListener("click", startUpdate);
@@ -305,11 +429,13 @@ $("watchForm").addEventListener("submit", event => { event.preventDefault(); add
 $("searchForm").addEventListener("submit", async event => {
   event.preventDefault();
   $("detail").innerHTML = "";
+  detailName = null;
   try {
     const data = await api("/api/search?q=" + encodeURIComponent($("searchText").value));
-    $("searchResults").innerHTML = data.results.length ? data.results.map(drop => `<div class="card card-top"><div><h3>${esc(drop.name)}</h3><p class="muted">${esc(niceDate(drop.release_date))}</p></div><button data-detail="${esc(drop.name)}">Ver análisis</button></div>`).join("") : `<div class="card">No se ha encontrado ningún drop con ese nombre.</div>`;
+    $("searchResults").innerHTML = data.results.length ? data.results.map(drop => `<div class="card card-top"><div><h3>${esc(drop.name)}</h3><p class="muted">${esc(niceDate(drop.release_date))}</p></div><button data-detail="${esc(drop.name)}">${esc(t("search.open"))}</button></div>`).join("") : `<div class="card">${esc(t("search.none"))}</div>`;
   } catch (error) { notify(error.message, "bad"); }
 });
+applyLanguage();
 refresh().then(async () => { const state = await api("/api/state").catch(() => null); if (state && state.update.running) watchUpdate(); });
 </script>
 </body>

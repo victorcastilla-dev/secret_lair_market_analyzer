@@ -53,6 +53,26 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual([i["verdict"]["code"] for i in ap.present_items(groups)], ["good", "bad"])
 
 
+class LanguageTest(unittest.TestCase):
+    def test_server_texts_exist_in_both_languages(self):
+        self.assertEqual(set(ap.TEXTS["es"]), set(ap.TEXTS["en"]))
+
+    def test_verdict_is_translated_without_changing_its_code(self):
+        es, en = ap.verdict(item(status="IN_STOCK")), ap.verdict(item(status="IN_STOCK"), "en")
+        self.assertEqual((es["code"], en["code"], en["title"]), ("good", "good", "Good opportunity"))
+
+    def test_unknown_language_falls_back_to_spanish(self):
+        self.assertEqual(ap.verdict(item(), "fr")["title"], ap.verdict(item())["title"])
+
+    def test_page_texts_exist_in_both_languages(self):
+        page = (ROOT / "tools" / "app_page.html").read_text(encoding="utf-8")
+        blocks = {lang: re.search(r"\n  " + lang + r": \{(.*?)\n  \}", page, re.S).group(1) for lang in ("es", "en")}
+        keys = {lang: set(re.findall(r'"?([\w.]+(?: [\wáéíóú]+)*)"?: "', block)) for lang, block in blocks.items()}
+        self.assertEqual(keys["es"], keys["en"])
+        used = set(re.findall(r'data-i18n(?:-html)?="([^"]+)"', page)) | set(re.findall(r'\bt\("([^"]+[^".])"', page))
+        self.assertEqual(used - keys["es"], set())
+
+
 class RecordStoreTest(unittest.TestCase):
     def test_check_is_saved_and_price_and_other_rows_are_kept(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -112,9 +132,11 @@ class ServerTest(unittest.TestCase):
         self.server.server_close()
         self.folder.cleanup()
 
-    def request(self, method, path, body=None, token=None, host=None):
+    def request(self, method, path, body=None, token=None, host=None, lang=None):
         client = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
         headers = {"Host": host or f"127.0.0.1:{self.port}"}
+        if lang:
+            headers["X-App-Lang"] = lang
         if token:
             headers["X-App-Token"] = token
         client.request(method, path, json.dumps(body) if body is not None else None, headers)
@@ -137,6 +159,12 @@ class ServerTest(unittest.TestCase):
         status, text = self.request("POST", "/api/watch/add", {"name": "Smothering Tide"}, self.token)
         self.assertEqual(status, 400)
         self.assertEqual(json.loads(text)["options"][0], "Smothering Tithe")
+        self.assertIn("No existe", json.loads(text)["error"])
+
+    def test_errors_follow_the_chosen_language(self):
+        status, text = self.request("POST", "/api/watch/add", {"name": "Smothering Tide"}, self.token, lang="en")
+        self.assertEqual((status, json.loads(text)["error"]), (400, "There is no card called “Smothering Tide”."))
+        self.assertEqual(json.loads(self.request("GET", "/nothing", lang="en")[1])["error"], "Not found.")
 
     def test_card_can_be_added_once_and_removed(self):
         status, text = self.request("POST", "/api/watch/add", {"name": "sol ring"}, self.token)

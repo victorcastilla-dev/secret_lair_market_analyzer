@@ -21,6 +21,16 @@ Proyecto no oficial, sin relación con Wizards of the Coast, Cardmarket, Scryfal
 
 Antes de comprar, pulsa **Buscar en la tienda** en el drop y marca en la aplicación si está a la venta, en preventa o agotado. Cuando encuentres su página, copia la dirección y pulsa **Guardar enlace**: desde entonces, **Ver este drop en la tienda** te llevará directo. La aplicación solo acepta enlaces de la tienda oficial y nunca la visita por su cuenta. La aplicación funciona solo en tu ordenador y debes mantener abierta su ventana negra mientras la uses.
 
+Para usar la aplicación en inglés, elige **English** en el selector de idioma de la parte superior. La aplicación recuerda tu elección.
+
+### English quick start
+1. Install [Python](https://www.python.org/downloads/) and tick **Add python.exe to PATH** during installation.
+2. Double-click **Abrir Secret Lair Analyzer.bat**.
+3. Choose **English** in the language selector at the top, then press **Set up the app** and wait one or two minutes.
+4. Check **What to buy**, add cards in **My cards** and look up any drop in **Find a drop**.
+
+Before buying, press **Find it in the store** and mark whether the drop is on sale, on pre-order or sold out. The app runs only on your computer and never visits the official store by itself. The rest of this documentation is in Spanish.
+
 ## Requisitos
 Python 3.10 o superior. No necesita dependencias externas, claves ni acceso a la API de Cardmarket.
 
